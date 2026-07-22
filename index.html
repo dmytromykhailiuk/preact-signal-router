@@ -1,0 +1,2530 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>preact-signal-router — documentation</title>
+    <meta
+      name="description"
+      content="A fully-typed, Angular-style router for Preact built on @preact/signals. Typed navigation, guards, resolvers, lazy/preload routes and ion-style transitions. Complete API reference."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%235B4BD6'/%3E%3Cpath d='M9 8v9a4 4 0 0 0 4 4h6' stroke='%23fff' stroke-width='2.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='9' cy='8' r='2.6' fill='%23fff'/%3E%3Ccircle cx='23' cy='21' r='2.6' fill='%23fff'/%3E%3C/svg%3E"
+    />
+    <style>
+      /* ── tokens ──────────────────────────────────────────────────────── */
+      :root {
+        --ground: #fbfbfd;
+        --surface: #ffffff;
+        --surface-2: #f3f4f8;
+        --code-bg: #f7f7fb;
+        --ink: #14161c;
+        --ink-2: #3a3f4c;
+        --muted: #6b7181;
+        --line: #e3e5ec;
+        --line-2: #edeff4;
+        --accent: #5b4bd6;
+        --accent-2: #4436b8;
+        --accent-soft: #efecfd;
+        --wire: #0e7c7b;
+        --warn: #8a5200;
+        --warn-soft: #fcf3e5;
+        --warn-line: #e8cda0;
+        --danger: #b42318;
+        --danger-soft: #fdf1f0;
+        --danger-line: #f0c8c4;
+        --tok-str: #0e7c7b;
+        --tok-kw: #7a3ea8;
+        --tok-com: #8a90a0;
+        --tok-num: #a34a00;
+        --tok-key: #2b5fcf;
+        --shadow: 0 1px 2px rgba(20, 22, 28, 0.05),
+          0 8px 24px -12px rgba(20, 22, 28, 0.14);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --ground: #0e1014;
+          --surface: #14171d;
+          --surface-2: #191d25;
+          --code-bg: #12151b;
+          --ink: #e9ebf1;
+          --ink-2: #c3c9d6;
+          --muted: #8b93a6;
+          --line: #262b35;
+          --line-2: #1e222b;
+          --accent: #a99bff;
+          --accent-2: #c3b8ff;
+          --accent-soft: #1e1b33;
+          --wire: #4fd1c5;
+          --warn: #e2a85c;
+          --warn-soft: #241c10;
+          --warn-line: #4a3a1e;
+          --danger: #ff9086;
+          --danger-soft: #251413;
+          --danger-line: #4c2622;
+          --tok-str: #5fd3c6;
+          --tok-kw: #c79bf0;
+          --tok-com: #6e7688;
+          --tok-num: #e0a162;
+          --tok-key: #8ab4ff;
+          --shadow: 0 1px 2px rgba(0, 0, 0, 0.4),
+            0 8px 24px -12px rgba(0, 0, 0, 0.6);
+        }
+      }
+      :root[data-theme="dark"] {
+        --ground: #0e1014;
+        --surface: #14171d;
+        --surface-2: #191d25;
+        --code-bg: #12151b;
+        --ink: #e9ebf1;
+        --ink-2: #c3c9d6;
+        --muted: #8b93a6;
+        --line: #262b35;
+        --line-2: #1e222b;
+        --accent: #a99bff;
+        --accent-2: #c3b8ff;
+        --accent-soft: #1e1b33;
+        --wire: #4fd1c5;
+        --warn: #e2a85c;
+        --warn-soft: #241c10;
+        --warn-line: #4a3a1e;
+        --danger: #ff9086;
+        --danger-soft: #251413;
+        --danger-line: #4c2622;
+        --tok-str: #5fd3c6;
+        --tok-kw: #c79bf0;
+        --tok-com: #6e7688;
+        --tok-num: #e0a162;
+        --tok-key: #8ab4ff;
+        --shadow: 0 1px 2px rgba(0, 0, 0, 0.4),
+          0 8px 24px -12px rgba(0, 0, 0, 0.6);
+      }
+      :root[data-theme="light"] {
+        --ground: #fbfbfd;
+        --surface: #ffffff;
+        --surface-2: #f3f4f8;
+        --code-bg: #f7f7fb;
+        --ink: #14161c;
+        --ink-2: #3a3f4c;
+        --muted: #6b7181;
+        --line: #e3e5ec;
+        --line-2: #edeff4;
+        --accent: #5b4bd6;
+        --accent-2: #4436b8;
+        --accent-soft: #efecfd;
+        --wire: #0e7c7b;
+        --warn: #8a5200;
+        --warn-soft: #fcf3e5;
+        --warn-line: #e8cda0;
+        --danger: #b42318;
+        --danger-soft: #fdf1f0;
+        --danger-line: #f0c8c4;
+        --tok-str: #0e7c7b;
+        --tok-kw: #7a3ea8;
+        --tok-com: #8a90a0;
+        --tok-num: #a34a00;
+        --tok-key: #2b5fcf;
+        --shadow: 0 1px 2px rgba(20, 22, 28, 0.05),
+          0 8px 24px -12px rgba(20, 22, 28, 0.14);
+      }
+
+      /* ── base ────────────────────────────────────────────────────────── */
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+      html {
+        -webkit-text-size-adjust: 100%;
+        scroll-behavior: smooth;
+        scroll-padding-top: 1.5rem;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+      body {
+        margin: 0;
+        background: var(--ground);
+        color: var(--ink);
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto,
+          "Helvetica Neue", Arial, sans-serif;
+        font-size: 16px;
+        line-height: 1.65;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      /* ── shell ───────────────────────────────────────────────────────── */
+      .shell {
+        display: grid;
+        grid-template-columns: 17rem minmax(0, 1fr);
+        gap: 3.5rem;
+        max-width: 78rem;
+        margin: 0 auto;
+        padding: 0 1.75rem;
+      }
+      @media (max-width: 62rem) {
+        .shell {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 0;
+        }
+      }
+
+      /* ── sidebar ─────────────────────────────────────────────────────── */
+      .rail {
+        position: sticky;
+        top: 0;
+        align-self: start;
+        max-height: 100vh;
+        overflow-y: auto;
+        padding: 2.25rem 0 3rem;
+      }
+      .brand {
+        display: flex;
+        align-items: baseline;
+        gap: 0.5rem;
+        margin-bottom: 0.35rem;
+      }
+      .brand-mark {
+        font: 600 0.95rem/1 ui-monospace, SFMono-Regular, Menlo, Consolas,
+          monospace;
+        color: var(--accent);
+        letter-spacing: -0.01em;
+      }
+      .brand-ver {
+        font: 500 0.7rem/1 ui-monospace, SFMono-Regular, Menlo, Consolas,
+          monospace;
+        color: var(--muted);
+        padding: 0.15rem 0.35rem;
+        border: 1px solid var(--line);
+        border-radius: 0.3rem;
+      }
+      .brand-sub {
+        margin: 0 0 1.5rem;
+        font-size: 0.82rem;
+        color: var(--muted);
+        line-height: 1.5;
+      }
+      .toc-title {
+        font: 600 0.68rem/1 ui-monospace, SFMono-Regular, Menlo, Consolas,
+          monospace;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: var(--muted);
+        margin: 0 0 0.7rem;
+      }
+      nav.toc ol {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.05rem;
+      }
+      nav.toc > ol > li > a {
+        font-weight: 550;
+      }
+      nav.toc a {
+        display: block;
+        padding: 0.27rem 0.6rem;
+        border-left: 2px solid var(--line-2);
+        color: var(--ink-2);
+        text-decoration: none;
+        font-size: 0.855rem;
+        line-height: 1.35;
+        transition: color 0.12s, border-color 0.12s, background 0.12s;
+      }
+      nav.toc a:hover {
+        color: var(--accent);
+        background: var(--accent-soft);
+        border-left-color: var(--accent);
+      }
+      nav.toc a.is-active {
+        color: var(--accent);
+        border-left-color: var(--accent);
+        font-weight: 600;
+      }
+      nav.toc a:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: -2px;
+        border-radius: 0.2rem;
+      }
+      nav.toc ol ol a {
+        padding-left: 1.35rem;
+        font-size: 0.81rem;
+        color: var(--muted);
+      }
+      .rail-foot {
+        margin-top: 1.5rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--line);
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+      /* theme toggle: fixed at the top of the screen, icon only */
+      .theme-toggle {
+        position: fixed;
+        top: 0.9rem;
+        right: 0.9rem;
+        z-index: 20;
+        display: grid;
+        place-items: center;
+        width: 2.35rem;
+        height: 2.35rem;
+        padding: 0;
+        color: var(--ink-2);
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 50%;
+        box-shadow: var(--shadow);
+        cursor: pointer;
+        transition: color 0.12s, border-color 0.12s, background 0.12s;
+      }
+      .theme-toggle:hover {
+        color: var(--accent);
+        border-color: var(--accent);
+        background: var(--accent-soft);
+      }
+      .theme-toggle:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      .theme-toggle .icon {
+        width: 1.15rem;
+        height: 1.15rem;
+        /* both icons share one grid cell, so swapping never shifts anything */
+        grid-area: 1 / 1;
+      }
+
+      /* Which icon shows is derived from the same signals that drive the
+         palette, so it stays correct with or without an explicit override. */
+      .icon-sun {
+        display: none;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme]) .icon-moon {
+          display: none;
+        }
+        :root:not([data-theme]) .icon-sun {
+          display: block;
+        }
+      }
+      :root[data-theme="dark"] .icon-moon {
+        display: none;
+      }
+      :root[data-theme="dark"] .icon-sun {
+        display: block;
+      }
+      :root[data-theme="light"] .icon-moon {
+        display: block;
+      }
+      :root[data-theme="light"] .icon-sun {
+        display: none;
+      }
+
+      /* ── mobile top bar: hamburger (left) + theme toggle (right) ──────── */
+      /* Hidden on desktop; the whole apparatus only appears below 62rem.    */
+      .mobile-bar {
+        display: none;
+      }
+      .nav-toggle {
+        display: grid;
+        place-items: center;
+        width: 2.35rem;
+        height: 2.35rem;
+        padding: 0;
+        color: var(--ink-2);
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 0.6rem;
+        box-shadow: var(--shadow);
+        cursor: pointer;
+        transition: color 0.12s, border-color 0.12s, background 0.12s;
+      }
+      .nav-toggle:hover {
+        color: var(--accent);
+        border-color: var(--accent);
+        background: var(--accent-soft);
+      }
+      .nav-toggle:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      .nav-toggle .icon {
+        width: 1.3rem;
+        height: 1.3rem;
+        grid-area: 1 / 1; /* both icons share one cell, so swapping never shifts */
+      }
+      .nav-toggle .icon-close {
+        display: none;
+      }
+      .nav-scrim {
+        display: none;
+      }
+
+      @media (max-width: 62rem) {
+        /* the bar itself */
+        .mobile-bar {
+          display: flex;
+          align-items: center;
+          gap: 0.7rem;
+          position: fixed;
+          top: 0;
+          left: 0;
+          right: 0;
+          height: 3.4rem;
+          padding: 0 0.9rem;
+          background: var(--surface);
+          border-bottom: 1px solid var(--line);
+          box-shadow: var(--shadow);
+          z-index: 40;
+        }
+        .mobile-bar .bar-brand {
+          font: 600 0.95rem/1 ui-monospace, SFMono-Regular, Menlo, Consolas,
+            monospace;
+          color: var(--accent);
+          letter-spacing: -0.01em;
+        }
+        /* the existing theme toggle rides on the right end of the bar */
+        .theme-toggle {
+          top: 0.525rem;
+          right: 0.9rem;
+          border-radius: 0.6rem;
+          z-index: 41;
+        }
+        /* make room for the fixed bar and keep anchors clear of it */
+        body {
+          padding-top: 3.4rem;
+        }
+        html {
+          scroll-padding-top: 4.4rem;
+        }
+
+        /* hamburger flips to a close icon while the drawer is open */
+        body.nav-open .nav-toggle .icon-menu {
+          display: none;
+        }
+        body.nav-open .nav-toggle .icon-close {
+          display: block;
+        }
+
+        /* dimmed backdrop behind the drawer */
+        .nav-scrim {
+          display: block;
+          position: fixed;
+          inset: 3.4rem 0 0;
+          background: rgba(8, 9, 12, 0.42);
+          opacity: 0;
+          visibility: hidden;
+          transition: opacity 0.18s, visibility 0.18s;
+          z-index: 35;
+        }
+        body.nav-open .nav-scrim {
+          opacity: 1;
+          visibility: visible;
+        }
+
+        /* the sidebar becomes a drawer that drops down from the bar */
+        .rail {
+          position: fixed;
+          top: 3.4rem;
+          left: 0;
+          right: 0;
+          max-height: calc(100dvh - 3.4rem);
+          overflow-y: auto;
+          padding: 1.4rem 1.6rem 2rem;
+          background: var(--ground);
+          border-bottom: 1px solid var(--line);
+          box-shadow: var(--shadow);
+          z-index: 36;
+          transform: translateY(-0.5rem);
+          opacity: 0;
+          visibility: hidden;
+          transition: opacity 0.18s, transform 0.18s, visibility 0.18s;
+        }
+        body.nav-open .rail {
+          transform: none;
+          opacity: 1;
+          visibility: visible;
+        }
+
+        /* inside the drawer the TOC is always expanded — no inner collapse */
+        .toc-shell {
+          border: 0;
+          background: none;
+          padding: 0;
+          margin: 0;
+        }
+        .toc-shell > summary {
+          display: none;
+        }
+      }
+      @media (min-width: 62.001rem) {
+        .toc-shell > summary {
+          display: none;
+        }
+      }
+
+      /* ── content ─────────────────────────────────────────────────────── */
+      main {
+        padding: 2.25rem 0 6rem;
+        min-width: 0;
+      }
+      .lede {
+        border-bottom: 1px solid var(--line);
+        padding-bottom: 2.25rem;
+        margin-bottom: 2.5rem;
+      }
+      h1 {
+        font-family: ui-serif, Georgia, "Iowan Old Style", "Palatino Linotype",
+          Palatino, serif;
+        font-size: clamp(2.1rem, 1.4rem + 2.6vw, 3.1rem);
+        line-height: 1.06;
+        letter-spacing: -0.022em;
+        font-weight: 600;
+        margin: 0 0 0.7rem;
+        text-wrap: balance;
+      }
+      .lede p {
+        font-size: 1.08rem;
+        color: var(--ink-2);
+        margin: 0 0 1rem;
+        max-width: 62ch;
+      }
+      .lede p:last-child {
+        margin-bottom: 0;
+      }
+      .pitch {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+        margin-top: 1.25rem;
+      }
+      .pitch span {
+        font: 500 0.74rem/1 ui-monospace, SFMono-Regular, Menlo, Consolas,
+          monospace;
+        color: var(--wire);
+        background: var(--surface-2);
+        border: 1px solid var(--line);
+        border-radius: 2rem;
+        padding: 0.38rem 0.7rem;
+      }
+
+      section {
+        scroll-margin-top: 1.5rem;
+        padding-top: 2.75rem;
+      }
+      section + section {
+        border-top: 1px solid var(--line-2);
+      }
+      h2 {
+        font-family: ui-serif, Georgia, "Iowan Old Style", Palatino, serif;
+        font-size: 1.85rem;
+        line-height: 1.15;
+        letter-spacing: -0.017em;
+        font-weight: 600;
+        margin: 0 0 0.35rem;
+        text-wrap: balance;
+      }
+      h3 {
+        font-size: 1.12rem;
+        font-weight: 650;
+        letter-spacing: -0.006em;
+        margin: 2.25rem 0 0.6rem;
+        text-wrap: balance;
+      }
+      h4 {
+        font: 600 0.72rem/1 ui-monospace, SFMono-Regular, Menlo, Consolas,
+          monospace;
+        text-transform: uppercase;
+        letter-spacing: 0.09em;
+        color: var(--muted);
+        margin: 1.75rem 0 0.55rem;
+      }
+      .eyebrow {
+        font: 600 0.68rem/1 ui-monospace, SFMono-Regular, Menlo, Consolas,
+          monospace;
+        text-transform: uppercase;
+        letter-spacing: 0.11em;
+        color: var(--accent);
+        margin: 0 0 0.55rem;
+      }
+      p {
+        margin: 0 0 1rem;
+        max-width: 68ch;
+      }
+      li > p {
+        margin-bottom: 0.4rem;
+      }
+      a {
+        color: var(--accent);
+        text-underline-offset: 0.17em;
+        text-decoration-thickness: 0.06em;
+      }
+      a:hover {
+        color: var(--accent-2);
+      }
+      a:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+        border-radius: 0.15rem;
+      }
+      ul,
+      ol {
+        margin: 0 0 1rem;
+        padding-left: 1.25rem;
+        max-width: 68ch;
+      }
+      li {
+        margin-bottom: 0.35rem;
+      }
+      li::marker {
+        color: var(--muted);
+      }
+      strong {
+        font-weight: 640;
+      }
+      hr {
+        border: 0;
+        border-top: 1px solid var(--line-2);
+        margin: 2rem 0;
+      }
+
+      /* inline code */
+      code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas,
+          "Liberation Mono", monospace;
+        font-size: 0.875em;
+      }
+      p > code,
+      li > code,
+      td > code,
+      th > code,
+      h3 > code,
+      h2 > code,
+      summary > code,
+      dt > code {
+        background: var(--surface-2);
+        border: 1px solid var(--line-2);
+        border-radius: 0.3rem;
+        padding: 0.08em 0.34em;
+        color: var(--ink);
+        white-space: nowrap;
+      }
+      /* On a phone a long inline token like
+         `{ provide, useValue | useExisting, … }` is wider than the screen and,
+         kept on one line, pushes the whole page sideways (content gets clipped).
+         Below 62rem let these wrap; desktop keeps them on a single line. */
+      @media (max-width: 62rem) {
+        p > code,
+        li > code,
+        h3 > code,
+        h2 > code,
+        dt > code {
+          white-space: normal;
+          overflow-wrap: anywhere;
+        }
+      }
+
+      /* code blocks */
+      .snippet {
+        margin: 0 0 1.25rem;
+        border: 1px solid var(--line);
+        border-radius: 0.6rem;
+        background: var(--code-bg);
+        overflow: hidden;
+        box-shadow: var(--shadow);
+      }
+      .snippet-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.45rem 0.8rem;
+        border-bottom: 1px solid var(--line-2);
+        background: var(--surface);
+      }
+      .snippet-lang {
+        font: 600 0.66rem/1 ui-monospace, SFMono-Regular, Menlo, Consolas,
+          monospace;
+        text-transform: uppercase;
+        letter-spacing: 0.09em;
+        color: var(--muted);
+      }
+      .snippet-note {
+        font: 500 0.72rem/1.3 system-ui, sans-serif;
+        color: var(--muted);
+        text-align: right;
+      }
+      .snippet pre {
+        margin: 0;
+        padding: 0.95rem 1rem;
+        overflow-x: auto;
+        font-size: 0.845rem;
+        line-height: 1.62;
+      }
+      .snippet code {
+        color: var(--ink);
+        white-space: pre;
+      }
+      .tok-str {
+        color: var(--tok-str);
+      }
+      .tok-kw {
+        color: var(--tok-kw);
+      }
+      .tok-com {
+        color: var(--tok-com);
+        font-style: italic;
+      }
+      .tok-num {
+        color: var(--tok-num);
+      }
+      .tok-key {
+        color: var(--tok-key);
+      }
+
+      /* callouts */
+      .note {
+        border: 1px solid var(--line);
+        border-left: 3px solid var(--accent);
+        background: var(--surface);
+        border-radius: 0.5rem;
+        padding: 0.9rem 1.1rem;
+        margin: 0 0 1.25rem;
+      }
+      .note > :last-child {
+        margin-bottom: 0;
+      }
+      .note-label {
+        font: 600 0.68rem/1 ui-monospace, SFMono-Regular, Menlo, Consolas,
+          monospace;
+        text-transform: uppercase;
+        letter-spacing: 0.09em;
+        color: var(--accent);
+        display: block;
+        margin-bottom: 0.4rem;
+      }
+      .note.warn {
+        border-left-color: var(--warn);
+        background: var(--warn-soft);
+        border-color: var(--warn-line);
+      }
+      .note.warn .note-label {
+        color: var(--warn);
+      }
+      .note.danger {
+        border-left-color: var(--danger);
+        background: var(--danger-soft);
+        border-color: var(--danger-line);
+      }
+      .note.danger .note-label {
+        color: var(--danger);
+      }
+
+      /* tables */
+      .table-wrap {
+        overflow-x: auto;
+        margin: 0 0 1.25rem;
+        border: 1px solid var(--line);
+        border-radius: 0.6rem;
+        background: var(--surface);
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 0.875rem;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 0.6rem 0.85rem;
+        border-bottom: 1px solid var(--line-2);
+        vertical-align: top;
+      }
+      thead th {
+        font: 600 0.68rem/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas,
+          monospace;
+        text-transform: uppercase;
+        letter-spacing: 0.07em;
+        color: var(--muted);
+        background: var(--surface-2);
+        white-space: nowrap;
+      }
+      tbody tr:last-child td {
+        border-bottom: 0;
+      }
+      td code {
+        white-space: nowrap;
+      }
+      td:first-child {
+        white-space: nowrap;
+      }
+
+      /* definition rows for option reference */
+      .opts {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+        border: 1px solid var(--line);
+        border-radius: 0.6rem;
+        overflow: hidden;
+        margin: 0 0 1.25rem;
+        background: var(--surface);
+      }
+      .opt {
+        display: grid;
+        grid-template-columns: 13rem minmax(0, 1fr);
+        gap: 1.25rem;
+        padding: 0.8rem 1rem;
+        border-bottom: 1px solid var(--line-2);
+      }
+      .opt:last-child {
+        border-bottom: 0;
+      }
+      @media (max-width: 46rem) {
+        .opt {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 0.25rem;
+        }
+      }
+      .opt-name {
+        font: 600 0.82rem/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas,
+          monospace;
+        color: var(--accent);
+        word-break: break-word;
+      }
+      .opt-type {
+        display: block;
+        font: 400 0.74rem/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas,
+          monospace;
+        color: var(--muted);
+        margin-top: 0.15rem;
+        white-space: normal;
+      }
+      .opt-body {
+        font-size: 0.9rem;
+        color: var(--ink-2);
+      }
+      .opt-body > :last-child {
+        margin-bottom: 0;
+      }
+      .opt-body p {
+        margin-bottom: 0.5rem;
+        max-width: none;
+      }
+
+      .anchor {
+        color: var(--muted);
+        text-decoration: none;
+        opacity: 0;
+        margin-left: 0.4rem;
+        font-weight: 400;
+      }
+      h2:hover .anchor,
+      h3:hover .anchor,
+      .anchor:focus-visible {
+        opacity: 1;
+      }
+
+      footer {
+        border-top: 1px solid var(--line);
+        margin-top: 4rem;
+        padding-top: 1.5rem;
+        color: var(--muted);
+        font-size: 0.85rem;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="mobile-bar">
+      <button
+        class="nav-toggle"
+        type="button"
+        id="nav-toggle"
+        aria-label="Open navigation"
+        aria-controls="site-rail"
+        aria-expanded="false"
+      >
+        <svg
+          class="icon icon-menu"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path
+            d="M4 7h16M4 12h16M4 17h16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+          />
+        </svg>
+        <svg
+          class="icon icon-close"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path
+            d="M6 6l12 12M18 6 6 18"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+          />
+        </svg>
+      </button>
+      <span class="bar-brand">preact-signal-router</span>
+    </header>
+    <div class="nav-scrim" id="nav-scrim"></div>
+
+    <button
+      class="theme-toggle"
+      type="button"
+      id="theme-toggle"
+      aria-label="Switch theme"
+    >
+      <svg
+        class="icon icon-moon"
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path
+          d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linejoin="round"
+        />
+      </svg>
+      <svg
+        class="icon icon-sun"
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <circle
+          cx="12"
+          cy="12"
+          r="4.2"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+        />
+        <g stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <path d="M12 2.6v2.2M12 19.2v2.2M4.2 12H2M22 12h-2.2" />
+          <path
+            d="M5.9 5.9 4.4 4.4M19.6 19.6l-1.5-1.5M18.1 5.9l1.5-1.5M4.4 19.6l1.5-1.5"
+          />
+        </g>
+      </svg>
+    </button>
+
+    <div class="shell">
+      <div class="rail" id="site-rail">
+        <div class="brand">
+          <span class="brand-mark">preact-signal-router</span>
+          <span class="brand-ver">1.0.0</span>
+        </div>
+        <p class="brand-sub">
+          A fully-typed, signal-first router for Preact. Zero re-render.
+        </p>
+
+        <details class="toc-shell" open>
+          <summary>Contents</summary>
+          <p class="toc-title">Contents</p>
+          <nav class="toc" aria-label="Table of contents">
+            <ol>
+              <li><a href="#install">Install</a></li>
+              <li><a href="#quick-start">Quick start</a></li>
+              <li><a href="#concepts">Core concepts</a></li>
+              <li>
+                <a href="#routes">Defining routes</a>
+                <ol>
+                  <li><a href="#builder-methods">Builder methods</a></li>
+                  <li><a href="#path-patterns">Path patterns</a></li>
+                  <li><a href="#layouts">Layouts</a></li>
+                  <li><a href="#route-options">RouteOptions</a></li>
+                </ol>
+              </li>
+              <li><a href="#guards">Guards</a></li>
+              <li><a href="#resolvers">Resolvers</a></li>
+              <li><a href="#redirects">Redirects</a></li>
+              <li><a href="#lazy-preload">Lazy &amp; preload</a></li>
+              <li>
+                <a href="#navigation">Typed navigation</a>
+                <ol>
+                  <li><a href="#nav-methods">The three methods</a></li>
+                  <li><a href="#path-helper">The path() helper</a></li>
+                </ol>
+              </li>
+              <li><a href="#base-path">Base-path deploy</a></li>
+              <li><a href="#animations">Animations</a></li>
+              <li><a href="#outlet">RouterOutlet</a></li>
+              <li><a href="#production">Production example</a></li>
+              <li><a href="#exports">Exports</a></li>
+            </ol>
+          </nav>
+        </details>
+      </div>
+
+      <main>
+        <header class="lede">
+          <h1>preact-signal-router</h1>
+          <p>
+            A fully-typed, Angular-style router for
+            <a href="https://preactjs.com/">Preact</a>, built entirely on
+            <code>@preact/signals</code>. You describe your route tree as data
+            with a fluent, chainable builder; the router matches the URL, runs
+            guards and resolvers, code-splits pages, and exposes the whole
+            navigation state as a handful of read-only signals.
+          </p>
+          <p>
+            <strong>Signal-first, zero re-render.</strong> The active route, its
+            component, params, query and resolved data all live in signals you
+            can read anywhere. Only the <code>&lt;RouterOutlet&gt;</code>
+            re-renders when the page changes — everything else that reads the
+            snapshot updates through fine-grained signal subscriptions.
+          </p>
+          <p>
+            Navigation is <strong>strictly typed</strong>: navigate methods know
+            exactly which paths your config registered, and a
+            <code>path()</code> helper fills in <code>:params</code> with
+            compile-time checking. Ships with guards, resolvers, redirects,
+            lazy/preload routes, sub-path deployment, and opt-in
+            ion-router-style page transitions.
+          </p>
+          <div class="pitch">
+            <span>typed navigation</span>
+            <span>zero re-render</span>
+            <span>guards &amp; resolvers</span>
+            <span>lazy + preload</span>
+            <span>ion-style transitions</span>
+            <span>base-path deploy</span>
+          </div>
+        </header>
+
+        <!-- ─────────────────────────────────────────────────────────── -->
+        <section id="install">
+          <p class="eyebrow">Getting started</p>
+          <h2>
+            Install<a
+              class="anchor"
+              href="#install"
+              aria-label="Link to Install"
+              >#</a
+            >
+          </h2>
+          <div class="snippet">
+            <div class="snippet-head"><span class="snippet-lang">sh</span></div>
+            <pre><code data-lang="sh">npm i @dmytromykhailiuk/preact-signal-router @preact/signals preact</code></pre>
+          </div>
+          <div class="note">
+            <span class="note-label">Peer dependencies</span>
+            <p>
+              <code>@preact/signals</code> <strong>^2.0.0</strong> and
+              <code>preact</code> <strong>&gt;=10.25.0</strong>. The package is
+              ESM + CJS with full <code>.d.ts</code> types and has no other
+              runtime dependencies.
+            </p>
+          </div>
+        </section>
+
+        <!-- ─────────────────────────────────────────────────────────── -->
+        <section id="quick-start">
+          <p class="eyebrow">Getting started</p>
+          <h2>
+            Quick start<a
+              class="anchor"
+              href="#quick-start"
+              aria-label="Link to Quick start"
+              >#</a
+            >
+          </h2>
+          <p>
+            Three steps: describe the routes, create a router, and mount an
+            outlet. Here is a complete app with three pages and a fallback
+            redirect.
+          </p>
+          <div class="snippet">
+            <div class="snippet-head">
+              <span class="snippet-lang">tsx</span>
+            </div>
+            <pre><code data-lang="tsx">import { render } from "preact";
+import {
+  createRouterConfig,
+  createRouter,
+  RouterOutlet,
+} from "@dmytromykhailiuk/preact-signal-router";
+
+// 1. Describe the route tree. Return the chained builder so the paths are typed.
+const routes = createRouterConfig((r) =&gt;
+  r
+    .addPage("/home", HomePage)
+    .addPage("/about", AboutPage)
+    .addChildren("/user", (u) =&gt; u.addPage("/:id", UserPage))
+    .addRedirect("**", "/home"),
+);
+
+// 2. Create the router instance (export it — you can navigate from anywhere).
+export const router = createRouter(routes);
+
+// 3. Mount one outlet where routed content should appear.
+function App() {
+  return (
+    &lt;div&gt;
+      &lt;nav&gt;
+        &lt;button onClick={() =&gt; router.navigateForward("/home")}&gt;Home&lt;/button&gt;
+        &lt;button onClick={() =&gt; router.navigateForward("/about")}&gt;About&lt;/button&gt;
+        &lt;button onClick={() =&gt; router.navigateForward(router.path("/user/:id", { id: "42" }))}&gt;
+          User 42
+        &lt;/button&gt;
+      &lt;/nav&gt;
+      &lt;RouterOutlet router={router} /&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;App /&gt;, document.getElementById("app")!);</code></pre>
+          </div>
+          <p>
+            A page is any component of type
+            <code>() =&gt; JSX.Element | null</code>. The outlet renders the one
+            that matches the current URL. That is the whole loop — everything
+            below is optional depth: guards, resolvers, code-splitting, typed
+            params, and animation.
+          </p>
+        </section>
+
+        <!-- ─────────────────────────────────────────────────────────── -->
+        <section id="concepts">
+          <p class="eyebrow">Mental model</p>
+          <h2>
+            Core concepts<a
+              class="anchor"
+              href="#concepts"
+              aria-label="Link to Core concepts"
+              >#</a
+            >
+          </h2>
+          <p>
+            <code>createRouter</code> returns a plain object — the
+            <strong>router instance</strong>. You export it and call navigation
+            methods on it from anywhere: event handlers, effects, other modules.
+            Its state is exposed as read-only signals.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Signal</th>
+                  <th>Type</th>
+                  <th>What it holds</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>snapshot$</code></td>
+                  <td><code>RouteSnapshot | null</code></td>
+                  <td>
+                    The active route:
+                    <code>{ path, params, query, data }</code>.
+                    <code>null</code> before the first navigation.
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>component$</code></td>
+                  <td><code>Component | null</code></td>
+                  <td>
+                    The component to render for the active route (already
+                    loaded, layouts composed).
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>pending$</code></td>
+                  <td><code>boolean</code></td>
+                  <td>
+                    <code>true</code> while a navigation is resolving — running
+                    guards, resolvers, or loading a lazy chunk.
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>direction$</code></td>
+                  <td><code>"forward" | "back" | "root" | null</code></td>
+                  <td>
+                    Direction of the most recent navigation. Drives the outlet's
+                    animation.
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>navId$</code></td>
+                  <td><code>number</code></td>
+                  <td>
+                    Increments on every committed navigation. Lets the outlet
+                    key transitions reliably.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            Consume these anywhere — but follow the signal rules so nothing
+            re-renders: <strong>bind the signal directly</strong> to JSX,
+            <strong>derive</strong> with <code>useComputed</code>, and render
+            conditionals with <code>&lt;Show&gt;</code>. Never unwrap
+            <code>.value</code> in the render path — that subscribes the whole
+            component and re-renders it on every change.
+          </p>
+          <div class="snippet">
+            <div class="snippet-head">
+              <span class="snippet-lang">tsx</span>
+            </div>
+            <pre><code data-lang="tsx">import { useComputed } from "@preact/signals";
+import { Show } from "@preact/signals/utils";
+import { router } from "./router";
+
+// A loading bar that reacts to navigation without touching the outlet.
+// &lt;Show&gt; reads the signal internally, so LoadingBar never re-renders.
+function LoadingBar() {
+  return (
+    &lt;Show when={router.pending$}&gt;
+      &lt;div class="bar" /&gt;
+    &lt;/Show&gt;
+  );
+}
+
+// Derive the text with useComputed and bind the resulting signal directly —
+// no .value in the render path.
+function Breadcrumb() {
+  const label = useComputed(() =&gt; {
+    const snap = router.snapshot$.value;
+    return snap?.data.title ?? snap?.path ?? "";
+  });
+  return &lt;span&gt;{label}&lt;/span&gt;;
+}</code></pre>
+          </div>
+          <div class="note">
+            <span class="note-label">Zero re-render</span>
+            <p>
+              <code>&lt;RouterOutlet&gt;</code> is the <em>only</em> component
+              that re-renders on navigation — it has to swap the page subtree.
+              Every other component stays mounted: bind
+              <code>snapshot$</code>/<code>pending$</code> straight to the DOM,
+              or read them inside <code>useComputed</code> /
+              <code>useSignalEffect</code>. Reading <code>.value</code> in a
+              component body throws that away and re-renders the component.
+            </p>
+          </div>
+        </section>
+
+        <!-- ─────────────────────────────────────────────────────────── -->
+        <section id="routes">
+          <p class="eyebrow">Configuration</p>
+          <h2>
+            Defining routes<a
+              class="anchor"
+              href="#routes"
+              aria-label="Link to Defining routes"
+              >#</a
+            >
+          </h2>
+          <p>
+            <code>createRouterConfig</code> hands you a fluent builder. Every
+            <code>add*</code> call is chainable and returns the builder, so a
+            whole tree reads as one expression. The return value is a
+            <code>RouterConfig</code> branded with the union of every path you
+            registered — that brand is what makes navigation typed later.
+          </p>
+          <div class="note warn">
+            <span class="note-label">Return the builder</span>
+            <p>
+              For typed paths the callback must <strong>return</strong> the
+              chained builder —
+              <code>(r) =&gt; r.addPage(...).addPage(...)</code>, not a
+              statement block that throws the chain away. Same rule inside every
+              <code>addChildren</code> callback. If you forget, everything still
+              works at runtime; you just lose path autocompletion.
+            </p>
+          </div>
+
+          <h3 id="builder-methods">Builder methods</h3>
+          <div class="opts">
+            <div class="opt">
+              <div>
+                <div class="opt-name">addPage</div>
+                <span class="opt-type">(path, component, options?)</span>
+              </div>
+              <div class="opt-body">
+                <p>
+                  Register an eagerly-bundled page.
+                  <code>component: () =&gt; JSX.Element | null</code>.
+                </p>
+              </div>
+            </div>
+            <div class="opt">
+              <div>
+                <div class="opt-name">addLazyPage</div>
+                <span class="opt-type">(path, lazyComponent, options?)</span>
+              </div>
+              <div class="opt-body">
+                <p>
+                  <code>lazyComponent: () =&gt; Promise&lt;Component&gt;</code>.
+                  The chunk is imported the first time the route activates.
+                </p>
+              </div>
+            </div>
+            <div class="opt">
+              <div>
+                <div class="opt-name">addPreloadPage</div>
+                <span class="opt-type">(path, preloadComponent, options?)</span>
+              </div>
+              <div class="opt-body">
+                <p>
+                  Same signature as lazy, but the import starts
+                  <strong>immediately</strong> at
+                  <code>createRouter(...)</code> time and is memoized — the page
+                  is usually ready before the user reaches it.
+                </p>
+              </div>
+            </div>
+            <div class="opt">
+              <div>
+                <div class="opt-name">addRedirect</div>
+                <span class="opt-type">(path, redirectTo, options?)</span>
+              </div>
+              <div class="opt-body">
+                <p>
+                  <code>redirectTo</code> is a string, a
+                  <code>{ redirectTo, replace?, data? }</code> object, or a
+                  function
+                  <code>(ctx) =&gt; Redirect | Promise&lt;Redirect&gt;</code>.
+                </p>
+              </div>
+            </div>
+            <div class="opt">
+              <div>
+                <div class="opt-name">addChildren</div>
+                <span class="opt-type"
+                  >(path, (child) =&gt; child…, options?)</span
+                >
+              </div>
+              <div class="opt-body">
+                <p>
+                  A nested group. Child paths are prefixed by the parent path.
+                  <code>options</code> may add a <code>layout</code> plus guards
+                  / resolvers / data that <strong>cascade</strong> to every
+                  descendant.
+                </p>
+              </div>
+            </div>
+          </div>
+          <div class="snippet">
+            <div class="snippet-head">
+              <span class="snippet-lang">tsx</span>
+            </div>
+            <pre><code data-lang="tsx">const routes = createRouterConfig((r) =&gt;
+  r
+    .addPage("/", DashboardPage)
+    .addLazyPage("/reports", () =&gt; import("./reports").then((m) =&gt; m.ReportsPage))
+    .addPreloadPage("/checkout", () =&gt; import("./checkout").then((m) =&gt; m.CheckoutPage))
+    .addChildren("/settings", (s) =&gt;
+      s.addPage("/profile", ProfilePage).addPage("/billing", BillingPage),
+    )
+    .addRedirect("/old-home", "/")
+    .addRedirect("**", "/"),
+);</code></pre>
+          </div>
+
+          <h3 id="path-patterns">Path patterns</h3>
+          <ul>
+            <li><code>/segment</code> — a literal segment.</li>
+            <li>
+              <code>:name</code> — a dynamic segment, captured into
+              <code>snapshot.params.name</code>.
+            </li>
+            <li>
+              <code>**</code> — a catch-all that matches the rest of the path.
+              Great as a final <code>addRedirect("**", …)</code> fallback.
+              Wildcards are <strong>not</strong> navigable targets — they are
+              excluded from the typed path union.
+            </li>
+          </ul>
+          <p>
+            By default matching is <code>"prefix"</code>:
+            <code>/event</code> matches <code>/event/42</code>. Pass
+            <code>pathMatch: "full"</code> in options to require an exact
+            segment-count match.
+          </p>
+
+          <h3 id="layouts">Layouts</h3>
+          <p>
+            A group's <code>layout</code> wraps every descendant page. Layouts
+            <strong>compose</strong>: an ancestor layout wraps a nested layout
+            wraps the leaf page — exactly the nesting you wrote.
+          </p>
+          <div class="snippet">
+            <div class="snippet-head">
+              <span class="snippet-lang">tsx</span>
+            </div>
+            <pre><code data-lang="tsx">const AppShell = ({ children }: { children: JSX.Element | null }) =&gt; (
+  &lt;div class="shell"&gt;
+    &lt;Sidebar /&gt;
+    &lt;main&gt;{children}&lt;/main&gt;
+  &lt;/div&gt;
+);
+
+const routes = createRouterConfig((r) =&gt;
+  r.addChildren(
+    "/app",
+    (a) =&gt; a.addPage("/home", HomePage).addPage("/inbox", InboxPage),
+    { layout: AppShell }, // wraps HomePage and InboxPage
+  ),
+);</code></pre>
+          </div>
+
+          <h3 id="route-options">RouteOptions reference</h3>
+          <p>
+            Every builder method accepts an optional
+            <code>options</code> object:
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Option</th>
+                  <th>Type</th>
+                  <th>Meaning</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>canActivate</code></td>
+                  <td><code>Guard[]</code></td>
+                  <td>
+                    Run before entering. Any <code>false</code> blocks; a
+                    <code>Redirect</code> reroutes.
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>canDeactivate</code></td>
+                  <td><code>Guard[]</code></td>
+                  <td>Run before leaving the currently-active route.</td>
+                </tr>
+                <tr>
+                  <td><code>resolve</code></td>
+                  <td><code>Record&lt;string, Resolver&gt;</code></td>
+                  <td>
+                    Resolved in parallel; each result is merged into
+                    <code>snapshot.data</code> under its key.
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>data</code></td>
+                  <td><code>Record&lt;string, any&gt;</code></td>
+                  <td>
+                    Static data merged into the snapshot (titles, roles,
+                    flags…).
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>pathMatch</code></td>
+                  <td><code>"full" | "prefix"</code></td>
+                  <td>Matching strategy. Default <code>"prefix"</code>.</td>
+                </tr>
+                <tr>
+                  <td><code>layout</code></td>
+                  <td><code>({ children }) =&gt; JSX</code></td>
+                  <td>
+                    <em>(addChildren only)</em> wraps every descendant page.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            On <code>addChildren</code>, <code>canActivate</code>,
+            <code>canDeactivate</code>, <code>resolve</code> and
+            <code>data</code> cascade down and are merged with each child's own
+            options.
+          </p>
+        </section>
+
+        <!-- ─────────────────────────────────────────────────────────── -->
+        <section id="guards">
+          <p class="eyebrow">Navigation control</p>
+          <h2>
+            Guards<a class="anchor" href="#guards" aria-label="Link to Guards"
+              >#</a
+            >
+          </h2>
+          <p>
+            A guard decides whether a navigation may proceed. Wrap the function
+            in <code>createGuard</code> for full typing (it simply returns the
+            function). A guard receives the navigation
+            <a href="#guards">context</a> and returns:
+          </p>
+          <ul>
+            <li><code>true</code> — allow.</li>
+            <li><code>false</code> — block; the navigation is abandoned.</li>
+            <li>
+              a <code>Redirect</code> (string,
+              <code>{ redirectTo, replace?, data? }</code>) — reroute instead.
+            </li>
+          </ul>
+          <p>Any guard may be <code>async</code> — the router awaits it.</p>
+          <div class="snippet">
+            <div class="snippet-head">
+              <span class="snippet-lang">tsx</span>
+            </div>
+            <pre><code data-lang="tsx">import { createGuard } from "@dmytromykhailiuk/preact-signal-router";
+
+export const authGuard = createGuard(({ to }) =&gt; {
+  if (auth.isLoggedIn) return true;
+  // remember where the user wanted to go
+  return { redirectTo: "/login", data: { next: to.path } };
+});
+
+export const roleGuard = createGuard(async ({ to }) =&gt; {
+  const role = await auth.role();
+  return role === "admin" ? true : "/not-authorized";
+});
+
+const routes = createRouterConfig((r) =&gt;
+  r
+    .addChildren("/admin", (a) =&gt; a.addPage("/users", UsersPage), {
+      canActivate: [authGuard, roleGuard], // both cascade to /admin/users
+    })
+    .addPage("/login", LoginPage),
+);</code></pre>
+          </div>
+
+          <h3>canDeactivate</h3>
+          <p>
+            <code>canDeactivate</code> guards run on the route you are
+            <em>leaving</em> — perfect for an "unsaved changes" prompt.
+          </p>
+          <div class="snippet">
+            <div class="snippet-head">
+              <span class="snippet-lang">tsx</span>
+            </div>
+            <pre><code data-lang="tsx">const confirmLeave = createGuard(() =&gt;
+  form.isDirty ? window.confirm("Discard unsaved changes?") : true,
+);
+
+r.addPage("/edit", EditPage, { canDeactivate: [confirmLeave] });</code></pre>
+          </div>
+
+          <h3>The context object</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Field</th>
+                  <th>Type</th>
+                  <th>Meaning</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>from</code></td>
+                  <td><code>RouteSnapshot | null</code></td>
+                  <td>
+                    The route being left (<code>null</code> on first
+                    navigation).
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>to</code></td>
+                  <td><code>RouteSnapshot</code></td>
+                  <td>
+                    The target route, with <code>params</code> and
+                    <code>query</code> already parsed.
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>signal</code></td>
+                  <td><code>AbortSignal</code></td>
+                  <td>
+                    Aborts if a newer navigation supersedes this one — forward
+                    it to <code>fetch</code>.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="note">
+            <span class="note-label">Abort on rapid navigation</span>
+            <p>
+              If a second navigation starts while a guard or resolver is still
+              awaiting, the first is aborted: its <code>signal</code> fires and
+              its result is discarded, so only the latest navigation ever
+              commits. Pass <code>ctx.signal</code> to any async work to cancel
+              it cleanly.
+            </p>
+          </div>
+        </section>
+
+        <!-- ─────────────────────────────────────────────────────────── -->
+        <section id="resolvers">
+          <p class="eyebrow">Navigation control</p>
+          <h2>
+            Resolvers<a
+              class="anchor"
+              href="#resolvers"
+              aria-label="Link to Resolvers"
+              >#</a
+            >
+          </h2>
+          <p>
+            A resolver loads data <em>before</em> the page renders. Declare a
+            map of them in <code>resolve</code>; they run in parallel and each
+            result lands in <code>snapshot.data</code> under its key. The page
+            can read it synchronously — no in-component loading state.
+          </p>
+          <div class="snippet">
+            <div class="snippet-head">
+              <span class="snippet-lang">tsx</span>
+            </div>
+            <pre><code data-lang="tsx">import { createResolver } from "@dmytromykhailiuk/preact-signal-router";
+import { router } from "./router";
+
+import { useComputed } from "@preact/signals";
+
+const userResolver = createResolver(async ({ to, signal }) =&gt; {
+  const res = await fetch(`/api/users/${to.params.id}`, { signal });
+  return res.json();
+});
+
+const routes = createRouterConfig((r) =&gt;
+  r.addChildren("/user", (u) =&gt;
+    u.addPage("/:id", UserPage, { resolve: { user: userResolver } }),
+  ),
+);
+
+// Inside UserPage — the data is already there. Derive + bind the signal;
+// no .value in the render path.
+function UserPage() {
+  const name = useComputed(() =&gt; router.snapshot$.value!.data.user.name);
+  return &lt;h1&gt;{name}&lt;/h1&gt;;
+}</code></pre>
+          </div>
+          <div class="note">
+            <span class="note-label">Cancellation</span>
+            <p>
+              Resolvers receive the same <code>signal</code> as guards. A
+              superseded navigation aborts its resolvers and never commits their
+              output, so stale data can't flash on screen.
+            </p>
+          </div>
+        </section>
+
+        <!-- ─────────────────────────────────────────────────────────── -->
+        <section id="redirects">
+          <p class="eyebrow">Navigation control</p>
+          <h2>
+            Redirects<a
+              class="anchor"
+              href="#redirects"
+              aria-label="Link to Redirects"
+              >#</a
+            >
+          </h2>
+          <p><code>addRedirect</code> takes three forms of target:</p>
+          <div class="snippet">
+            <div class="snippet-head">
+              <span class="snippet-lang">tsx</span>
+            </div>
+            <pre><code data-lang="tsx">import { createRedirect } from "@dmytromykhailiuk/preact-signal-router";
+
+const routes = createRouterConfig((r) =&gt;
+  r
+    // 1. a plain string
+    .addRedirect("/old", "/new")
+
+    // 2. a redirect object (control history + attach data)
+    .addRedirect("/legacy", { redirectTo: "/new", replace: true, data: { from: "legacy" } })
+
+    // 3. a function — decide at navigation time using ctx
+    .addRedirect(
+      "/enter",
+      createRedirect(({ to }) =&gt; (auth.isLoggedIn ? "/dashboard" : "/login")),
+    )
+
+    // a ** fallback — the classic "not found" catch-all (put it last)
+    .addPage("/dashboard", DashboardPage)
+    .addPage("/login", LoginPage)
+    .addRedirect("**", "/login"),
+);</code></pre>
+          </div>
+          <p>
+            Redirect functions may be <code>async</code> and can build their
+            target from <code>ctx.to.params</code> / <code>ctx.to.query</code> —
+            handy for turning a short link into a full deep link. Guards can
+            redirect too (by returning a <code>Redirect</code>); use a redirect
+            route when the rule is about the <em>URL</em>, and a guard when it
+            is about <em>permission</em>.
+          </p>
+        </section>
+
+        <!-- ─────────────────────────────────────────────────────────── -->
+        <section id="lazy-preload">
+          <p class="eyebrow">Performance</p>
+          <h2>
+            Lazy &amp; preload<a
+              class="anchor"
+              href="#lazy-preload"
+              aria-label="Link to Lazy and preload"
+              >#</a
+            >
+          </h2>
+          <p>
+            Both split a page into its own chunk with a dynamic
+            <code>import()</code>. They differ in <em>when</em> the chunk loads.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Method</th>
+                  <th>Import starts</th>
+                  <th>Use when</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>addLazyPage</code></td>
+                  <td>The first time the route activates.</td>
+                  <td>
+                    Rarely-visited routes — keep them out of the initial bundle
+                    entirely.
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>addPreloadPage</code></td>
+                  <td>
+                    Immediately at <code>createRouter(...)</code>, then
+                    memoized.
+                  </td>
+                  <td>
+                    Likely-next routes — split the chunk but have it ready
+                    before the user clicks.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="snippet">
+            <div class="snippet-head">
+              <span class="snippet-lang">tsx</span>
+            </div>
+            <pre><code data-lang="tsx">const routes = createRouterConfig((r) =&gt;
+  r
+    // loaded on demand
+    .addLazyPage("/settings", () =&gt; import("./pages/settings").then((m) =&gt; m.SettingsPage))
+
+    // import fired at startup; the page is usually ready by the time it's reached
+    .addPreloadPage("/checkout", () =&gt; import("./pages/checkout").then((m) =&gt; m.CheckoutPage)),
+);</code></pre>
+          </div>
+          <p>
+            While a lazy chunk is loading, <code>pending$</code> is
+            <code>true</code> — drive a top-level loading bar off it. Guards and
+            resolvers on a lazy/preload route still run before the component
+            shows.
+          </p>
+        </section>
+
+        <!-- ─────────────────────────────────────────────────────────── -->
+        <section id="navigation">
+          <p class="eyebrow">Navigating</p>
+          <h2>
+            Typed navigation<a
+              class="anchor"
+              href="#navigation"
+              aria-label="Link to Typed navigation"
+              >#</a
+            >
+          </h2>
+          <p>
+            The router follows the Ionic <code>NavController</code> model. There
+            is <strong>no</strong> public <code>navigate</code>; instead you
+            express intent — forward, back, or root — and the router animates
+            and manages history accordingly. It keeps an internal
+            <strong>stack</strong> of visited URLs so a back navigation knows
+            where "previous" is.
+          </p>
+
+          <h3 id="nav-methods">The three methods</h3>
+          <div class="opts">
+            <div class="opt">
+              <div>
+                <div class="opt-name">navigateForward</div>
+                <span class="opt-type">(to, opts?)</span>
+              </div>
+              <div class="opt-body">
+                <p>
+                  Push a new route. Pushes onto the stack, adds a history entry,
+                  animates <strong>forward</strong> (slide in from the right).
+                </p>
+              </div>
+            </div>
+            <div class="opt">
+              <div>
+                <div class="opt-name">navigateBack</div>
+                <span class="opt-type">(to?, opts?)</span>
+              </div>
+              <div class="opt-body">
+                <p>
+                  Animate <strong>back</strong> (slide out to the right). With a
+                  <code>to</code>, navigate there; <strong>without</strong> one,
+                  pop the stack to the previous entry. A no-op at the root of
+                  the stack.
+                </p>
+              </div>
+            </div>
+            <div class="opt">
+              <div>
+                <div class="opt-name">navigateRoot</div>
+                <span class="opt-type">(to, opts?)</span>
+              </div>
+              <div class="opt-body">
+                <p>
+                  Reset the stack to just <code>to</code>,
+                  <strong>instantly</strong> (no animation, exactly like
+                  ion-router's <code>navigateRoot</code>). Use it for tab
+                  switches, or after login/logout when the history should not be
+                  walkable. Opt into an animation with
+                  <code>animations.root</code>.
+                </p>
+              </div>
+            </div>
+          </div>
+          <div class="snippet">
+            <div class="snippet-head">
+              <span class="snippet-lang">tsx</span>
+            </div>
+            <pre><code data-lang="tsx">router.navigateForward("/about");                              // static path — bare string
+router.navigateForward(router.path("/user/:id", { id: "42" })); // param path — via path()
+router.navigateBack();                                          // pop to previous
+router.navigateBack("/home");                                   // go to /home with a back animation
+router.navigateRoot("/login");                                  // reset the stack, instant (no animation)</code></pre>
+          </div>
+          <div class="note">
+            <span class="note-label">Same-URL is ignored</span>
+            <p>
+              Navigating to the route that is already active — same path
+              <strong>and</strong> query — is a no-op: <code>navId$</code> stays
+              put and nothing re-renders or re-animates (like Angular's
+              <code>onSameUrlNavigation: "ignore"</code>). A different param on
+              the same route (<code>/user/1</code> → <code>/user/2</code>) is a
+              real navigation and a new view, so it animates.
+            </p>
+          </div>
+          <h4>Navigation options</h4>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Option</th>
+                  <th>Type</th>
+                  <th>Effect</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>data</code></td>
+                  <td><code>Record&lt;string, any&gt;</code></td>
+                  <td>Merged into the target's <code>snapshot.data</code>.</td>
+                </tr>
+                <tr>
+                  <td><code>replace</code></td>
+                  <td><code>boolean</code></td>
+                  <td>
+                    Use <code>history.replaceState</code> instead of pushing.
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>animation</code></td>
+                  <td><code>"forward" | "back" | "root" | false</code></td>
+                  <td>
+                    Force a direction, or <code>false</code> to skip the
+                    animation for this one navigation.
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>disableBackNavigation</code></td>
+                  <td><code>boolean</code></td>
+                  <td>
+                    Trap the browser back button on the resulting entry (e.g. a
+                    post-payment screen).
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 id="path-helper">The <code>path()</code> helper</h3>
+          <p>
+            Static, param-free paths can be passed to a navigate method as a
+            bare string — you get autocomplete of exactly the paths your config
+            registered, and a typo is a compile error. Paths with
+            <code>:params</code> must go through <code>router.path(...)</code>,
+            which requires the right params object and returns a branded
+            <code>RoutePath</code>.
+          </p>
+          <div class="snippet">
+            <div class="snippet-head">
+              <span class="snippet-lang">tsx</span>
+            </div>
+            <pre><code data-lang="tsx">// pattern WITH params: params object is required and checked
+router.path("/user/:id", { id: "42" });
+router.path("/event/:eventId/step/:stepId", { eventId: "7", stepId: "3" });
+
+// add a query string as the trailing argument
+router.path("/user/:id", { id: "42" }, { tab: "activity" }); // → /user/42?tab=activity
+
+// param-free pattern: the first arg is the optional query
+router.path("/search", { q: "signals" }); // → /search?q=signals</code></pre>
+          </div>
+          <div class="snippet">
+            <div class="snippet-head">
+              <span class="snippet-lang">tsx</span>
+            </div>
+            <pre><code data-lang="tsx">router.navigateForward("/dashboard");            // ✓ known static path
+router.navigateForward("/nope");                 // ✗ compile error — not a registered path
+router.navigateForward("/user/42");              // ✗ compile error — param path needs path()
+router.navigateForward(router.path("/user/:id", { id: "42" })); // ✓
+router.path("/user/:id", {});                    // ✗ compile error — missing "id"</code></pre>
+          </div>
+          <div class="note">
+            <span class="note-label">Why no public navigate?</span>
+            <p>
+              Every navigation carries a direction, which drives both the
+              animation and how history is managed. Forcing you to pick forward
+              / back / root keeps those two in sync and makes the intent of each
+              call obvious at the call site.
+            </p>
+          </div>
+        </section>
+
+        <!-- ─────────────────────────────────────────────────────────── -->
+        <section id="base-path">
+          <p class="eyebrow">Deployment</p>
+          <h2>
+            Base-path deployment<a
+              class="anchor"
+              href="#base-path"
+              aria-label="Link to Base-path deployment"
+              >#</a
+            >
+          </h2>
+          <p>
+            When the app is served from a sub-path —
+            <code>company.com/web/</code> rather than the origin root — pass
+            <code>base</code>. Incoming URLs are stripped of it before matching;
+            browser URLs are written with it. Your route config and
+            <code>snapshot.path</code> stay clean and app-relative.
+          </p>
+          <div class="snippet">
+            <div class="snippet-head">
+              <span class="snippet-lang">tsx</span>
+            </div>
+            <pre><code data-lang="tsx">export const router = createRouter(routes, { base: "/web" });
+
+router.navigateForward("/home");
+// snapshot.path === "/home"            (app-relative — unchanged)
+// window.location.pathname === "/web/home"  (browser URL — prefixed)</code></pre>
+          </div>
+          <p>
+            You author routes and navigate exactly as before —
+            <code>base</code> is applied only at the boundary with the browser
+            URL. Set it once; nothing else in your app needs to know about it.
+          </p>
+        </section>
+
+        <!-- ─────────────────────────────────────────────────────────── -->
+        <section id="animations">
+          <p class="eyebrow">Transitions</p>
+          <h2>
+            Animations<a
+              class="anchor"
+              href="#animations"
+              aria-label="Link to Animations"
+              >#</a
+            >
+          </h2>
+          <p>
+            Opt into ion-router-style page transitions by passing
+            <code>animations</code> to <code>createRouter</code>. The outlet
+            keeps the outgoing page mounted alongside the incoming one for the
+            duration of the transition and applies enter/leave classes derived
+            from <code>direction$</code>.
+          </p>
+          <div class="snippet">
+            <div class="snippet-head">
+              <span class="snippet-lang">tsx</span>
+            </div>
+            <pre><code data-lang="tsx">export const router = createRouter(routes, { animations: true });</code></pre>
+          </div>
+          <p>The defaults mirror <strong>ion-router</strong>:</p>
+          <ul>
+            <li>
+              <strong>forward</strong> — the iOS slide: the new page slides in
+              from the right while the current page parallaxes left and dims.
+            </li>
+            <li><strong>back</strong> — the reverse iOS slide.</li>
+            <li>
+              <strong>root</strong> —
+              <strong>instant, no animation</strong> (like
+              <code>NavController.navigateRoot</code>). Opt into an animation
+              with <code>animations.root</code>.
+            </li>
+          </ul>
+          <p>
+            Defaults: <code>540ms</code>, easing
+            <code>cubic-bezier(0.32, 0.72, 0, 1)</code>. The stylesheet is
+            injected once; per-router duration and easing ride on inline CSS
+            custom properties, so multiple routers can animate differently.
+            <code>prefers-reduced-motion</code> collapses the durations.
+          </p>
+
+          <h3>Customising</h3>
+          <p>
+            Everything is configurable. Pass an <code>AnimationConfig</code> to
+            tune duration and easing, or to swap the enter/leave CSS class names
+            per direction. Each direction is <code>{ enter?, leave? }</code>.
+            <code>root</code> is special: omit it and navigateRoot stays
+            instant; pass <code>{}</code> for the built-in fade, or your own
+            classes for a custom root transition.
+          </p>
+          <div class="snippet">
+            <div class="snippet-head">
+              <span class="snippet-lang">tsx</span>
+            </div>
+            <pre><code data-lang="tsx">const router = createRouter(routes, {
+  animations: {
+    duration: 300,
+    easing: "cubic-bezier(0.32, 0.72, 0, 1)",
+    // keep the iOS forward/back slide, but give navigateRoot a bespoke feel
+    root: { enter: "fade-scale-in", leave: "fade-scale-out" },
+    // (or `root: {}` for the built-in fade; omit `root` entirely to stay instant)
+  },
+});</code></pre>
+          </div>
+          <div class="snippet">
+            <div class="snippet-head">
+              <span class="snippet-lang">css</span>
+            </div>
+            <pre><code data-lang="sh">/* pair your custom class names with keyframes */
+@keyframes fade-scale-in  { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: none; } }
+@keyframes fade-scale-out { from { opacity: 1; } to { opacity: 0; } }
+.fade-scale-in  { animation: fade-scale-in  var(--psr-dur) var(--psr-ease) both; }
+.fade-scale-out { animation: fade-scale-out var(--psr-dur) var(--psr-ease) both; }</code></pre>
+          </div>
+          <div class="note">
+            <span class="note-label">Roll your own</span>
+            <p>
+              Prefer to animate yourself? Leave <code>animations</code> off and
+              drive your own transition from <code>direction$</code> and
+              <code>navId$</code> — the outlet still exposes both. The
+              <code>--psr-dur</code> / <code>--psr-ease</code> custom properties
+              are set on the outlet element for your CSS to consume.
+            </p>
+          </div>
+        </section>
+
+        <!-- ─────────────────────────────────────────────────────────── -->
+        <section id="outlet">
+          <p class="eyebrow">Rendering</p>
+          <h2>
+            RouterOutlet<a
+              class="anchor"
+              href="#outlet"
+              aria-label="Link to RouterOutlet"
+              >#</a
+            >
+          </h2>
+          <p>
+            Mount <code>&lt;RouterOutlet router={router} /&gt;</code> once,
+            wherever routed content belongs. It renders the active
+            <code>component$</code> — animated if the router opted in — and on
+            mount it calls <code>router.register()</code> for you, which wires
+            the <code>popstate</code> listener and performs the initial
+            navigation from the current URL.
+          </p>
+          <div class="snippet">
+            <div class="snippet-head">
+              <span class="snippet-lang">tsx</span>
+            </div>
+            <pre><code data-lang="tsx">function App() {
+  return (
+    &lt;div class="layout"&gt;
+      &lt;AppHeader /&gt;
+      &lt;RouterOutlet router={router} /&gt;
+    &lt;/div&gt;
+  );
+}</code></pre>
+          </div>
+          <div class="note">
+            <span class="note-label">Manual registration</span>
+            <p>
+              Rendering without an outlet (SSR probes, tests)? Call
+              <code>const stop = router.register()</code> yourself and invoke
+              <code>stop()</code> to tear down the listener. Calling
+              <code>register()</code> twice is a safe no-op.
+            </p>
+          </div>
+        </section>
+
+        <!-- ─────────────────────────────────────────────────────────── -->
+        <section id="production">
+          <p class="eyebrow">Putting it together</p>
+          <h2>
+            Production example<a
+              class="anchor"
+              href="#production"
+              aria-label="Link to Production example"
+              >#</a
+            >
+          </h2>
+          <p>
+            A realistic authenticated app: a <code>/page</code> group with entry
+            redirects, an auth-gated <code>/event</code> section, a nested
+            <code>:eventId</code> group with a layout and a data resolver, a
+            preloaded steps page and a lazy upload page, plus a catch-all. It
+            deploys under <code>/web</code> with animations on.
+          </p>
+          <div class="snippet">
+            <div class="snippet-head">
+              <span class="snippet-lang">tsx</span>
+              <span class="snippet-note">guards.ts</span>
+            </div>
+            <pre><code data-lang="tsx">import { createGuard, createResolver, createRedirect } from "@dmytromykhailiuk/preact-signal-router";
+import { auth, i18n, api } from "./services";
+
+export const authGuard = createGuard(({ to }) =&gt;
+  auth.isLoggedIn ? true : { redirectTo: "/page/not-authorized", data: { next: to.path } },
+);
+
+export const notAuthGuard = createGuard(() =&gt; (auth.isLoggedIn ? "/page/event/create" : true));
+
+export const translationGuard = createGuard(async ({ signal }) =&gt; {
+  await i18n.ensureLoaded({ signal });
+  return true;
+});
+
+export const openStepsGuard = createGuard(({ to }) =&gt; api.canOpenStep(to.params.stepId));
+export const uploadingGuard = createGuard(() =&gt; auth.canUpload);
+
+export const eventResolver = createResolver(async ({ to, signal }) =&gt; {
+  const res = await fetch(`/api/events/${to.params.eventId}`, { signal });
+  return res.json();
+});
+
+export const enterRedirect = createRedirect(() =&gt;
+  auth.isLoggedIn ? "/page/event/create" : "/page/guest",
+);
+
+export const createEventRedirect = createRedirect(async () =&gt; {
+  const { id } = await api.createEvent();
+  return `/page/event/${id}/otl-start`;
+});</code></pre>
+          </div>
+          <div class="snippet">
+            <div class="snippet-head">
+              <span class="snippet-lang">tsx</span>
+              <span class="snippet-note">routes.ts</span>
+            </div>
+            <pre><code data-lang="tsx">import { createRouterConfig } from "@dmytromykhailiuk/preact-signal-router";
+import {
+  authGuard, notAuthGuard, translationGuard, openStepsGuard, uploadingGuard,
+  eventResolver, enterRedirect, createEventRedirect,
+} from "./guards";
+import { EventLayout } from "./layouts";
+import {
+  GuestPage, OtlStartPage, GuidePage, CompletedPage, InterruptedPage,
+  NotFoundPage, NotAuthorizedPage,
+} from "./pages";
+
+export const routes = createRouterConfig((root) =&gt;
+  root
+    .addChildren("/page", (page) =&gt;
+      page
+        // entry points bounce the user to the right place
+        .addRedirect("/tmp", enterRedirect)
+        .addRedirect("/continue", enterRedirect)
+        .addRedirect("/login-success", enterRedirect)
+
+        .addPage("/guest", GuestPage, { canActivate: [notAuthGuard, translationGuard] })
+
+        .addChildren(
+          "/event",
+          (event) =&gt;
+            event
+              .addRedirect("/create", createEventRedirect)
+              .addChildren(
+                "/:eventId",
+                (ev) =&gt;
+                  ev
+                    .addPage("/otl-start", OtlStartPage)
+                    .addPage("/guide", GuidePage)
+                    // preloaded: the chunk starts loading at startup
+                    .addPreloadPage(
+                      "/steps/:stepId",
+                      () =&gt; import("./pages/steps").then((m) =&gt; m.StepsPage),
+                      { canActivate: [openStepsGuard] },
+                    )
+                    // lazy: loaded only when reached
+                    .addLazyPage(
+                      "/upload",
+                      () =&gt; import("./pages/upload").then((m) =&gt; m.UploadPage),
+                      { canActivate: [uploadingGuard] },
+                    )
+                    .addPage("/completed", CompletedPage)
+                    .addPage("/interrupted", InterruptedPage),
+                {
+                  canActivate: [translationGuard],
+                  resolve: { event: eventResolver }, // available to every child
+                  layout: EventLayout,
+                },
+              ),
+          { canActivate: [authGuard] }, // the whole /event tree is auth-gated
+        )
+
+        .addPage("/not-found", NotFoundPage, { canActivate: [translationGuard] })
+        .addPage("/not-authorized", NotAuthorizedPage, {
+          canActivate: [notAuthGuard, translationGuard],
+        }),
+    )
+    .addRedirect("**", "/page/not-found"),
+);</code></pre>
+          </div>
+          <div class="snippet">
+            <div class="snippet-head">
+              <span class="snippet-lang">tsx</span>
+              <span class="snippet-note">router.ts + App</span>
+            </div>
+            <pre><code data-lang="tsx">import { createRouter, RouterOutlet } from "@dmytromykhailiuk/preact-signal-router";
+import { Show } from "@preact/signals/utils";
+import { routes } from "./routes";
+
+// deployed at company.com/web/ with ion-style transitions
+export const router = createRouter(routes, { base: "/web", animations: true });
+
+export function App() {
+  return (
+    &lt;div class="app"&gt;
+      &lt;Show when={router.pending$}&gt;
+        &lt;TopLoadingBar /&gt;
+      &lt;/Show&gt;
+      &lt;RouterOutlet router={router} /&gt;
+    &lt;/div&gt;
+  );
+}
+
+// navigate from anywhere — typed all the way
+router.navigateForward(router.path("/page/event/:eventId/guide", { eventId: "42" }));
+router.navigateForward("/page/guest");
+router.navigateBack();                       // pop back a step
+router.navigateRoot("/page/guest");          // e.g. after logout</code></pre>
+          </div>
+        </section>
+
+        <!-- ─────────────────────────────────────────────────────────── -->
+        <section id="exports">
+          <h2>
+            Exports<a
+              class="anchor"
+              href="#exports"
+              aria-label="Link to Exports"
+              >#</a
+            >
+          </h2>
+          <h4>Values</h4>
+          <p>
+            <code>createRouterConfig</code> · <code>createRouter</code> ·
+            <code>createGuard</code> · <code>createResolver</code> ·
+            <code>createRedirect</code> · <code>RouterOutlet</code> ·
+            <code>ensureAnimationStyles</code> ·
+            <code>resolveAnimations</code> · <code>joinPaths</code> ·
+            <code>addSlash</code> · <code>mergePath</code> ·
+            <code>parseUrl</code> · <code>matchPath</code> ·
+            <code>makeRoutesFlatten</code> ·
+            <code>mergeRoutes</code>
+          </p>
+          <h4>Types</h4>
+          <p>
+            <code>RouterInstance</code> · <code>RouterConfig</code> ·
+            <code>RouterBuilder</code> · <code>RouterOptions</code> ·
+            <code>RouteConfig</code> · <code>RouteConfigBase</code> ·
+            <code>RouteConfigWithComponent</code> ·
+            <code>RouteConfigWithLazyComponent</code> ·
+            <code>RouteConfigWithPreloadComponent</code> ·
+            <code>RouteConfigWithRedirect</code> ·
+            <code>RouteConfigWithChildren</code> · <code>RouteOptions</code> ·
+            <code>ChildrenOptions</code> · <code>RouteSnapshot</code> ·
+            <code>RouteParams</code> · <code>RouteData</code> ·
+            <code>FnCtx</code> · <code>Guard</code> · <code>GuardResult</code> ·
+            <code>Resolver</code> · <code>Redirect</code> ·
+            <code>RedirectObject</code> · <code>RedirectFn</code> ·
+            <code>NavigateOptions</code> · <code>NavigateTarget</code> ·
+            <code>NavDirection</code> · <code>PathFn</code> ·
+            <code>PathArgs</code> · <code>PathParams</code> ·
+            <code>ExtractParams</code> · <code>NoParamPaths</code> ·
+            <code>RoutePath</code> · <code>PageComponent</code> ·
+            <code>LazyComponent</code> · <code>LayoutComponent</code> ·
+            <code>AnimationsOption</code> · <code>AnimationConfig</code> ·
+            <code>AnimationLayers</code> · <code>ResolvedAnimations</code> ·
+            <code>MatchResult</code> · <code>MatchStrategy</code>
+          </p>
+        </section>
+
+        <footer>
+          <p>
+            MIT ·
+            <a href="https://github.com/dmytromykhailiuk/preact-signal-router"
+              >github.com/dmytromykhailiuk/preact-signal-router</a
+            >
+            · Run the live playground with <code>npm run playground</code>.
+          </p>
+        </footer>
+      </main>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        // Everything here is progressive enhancement: the page is fully readable
+        // without it. Each part is isolated so one failure cannot take the rest down.
+        function attempt(fn) {
+          try {
+            fn();
+          } catch (err) {
+            if (window.console) console.warn("[docs]", err);
+          }
+        }
+
+        /* ── theme toggle ─────────────────────────────────────────────── */
+        attempt(function () {
+          var root = document.documentElement;
+          var toggle = document.getElementById("theme-toggle");
+          if (!toggle) return;
+
+          function prefersDark() {
+            // matchMedia is missing in some embedded/older engines — treating that
+            // as "light" is harmless, throwing here would kill the whole script.
+            return (
+              typeof window.matchMedia === "function" &&
+              window.matchMedia("(prefers-color-scheme: dark)").matches
+            );
+          }
+          function currentTheme() {
+            return (
+              root.getAttribute("data-theme") ||
+              (prefersDark() ? "dark" : "light")
+            );
+          }
+          function label() {
+            toggle.setAttribute(
+              "aria-label",
+              currentTheme() === "dark"
+                ? "Switch to light theme"
+                : "Switch to dark theme"
+            );
+          }
+          toggle.addEventListener("click", function () {
+            root.setAttribute(
+              "data-theme",
+              currentTheme() === "dark" ? "light" : "dark"
+            );
+            label();
+          });
+          label();
+        });
+
+        /* ── mobile navigation drawer ─────────────────────────────────── */
+        attempt(function () {
+          var body = document.body;
+          var toggle = document.getElementById("nav-toggle");
+          var scrim = document.getElementById("nav-scrim");
+          var rail = document.getElementById("site-rail");
+          if (!toggle || !rail) return;
+
+          function setOpen(open) {
+            body.classList.toggle("nav-open", open);
+            toggle.setAttribute("aria-expanded", open ? "true" : "false");
+            toggle.setAttribute(
+              "aria-label",
+              open ? "Close navigation" : "Open navigation"
+            );
+          }
+          toggle.addEventListener("click", function () {
+            setOpen(!body.classList.contains("nav-open"));
+          });
+          if (scrim) {
+            scrim.addEventListener("click", function () {
+              setOpen(false);
+            });
+          }
+          // picking a destination closes the drawer
+          Array.prototype.forEach.call(
+            rail.querySelectorAll("nav.toc a"),
+            function (link) {
+              link.addEventListener("click", function () {
+                setOpen(false);
+              });
+            }
+          );
+          document.addEventListener("keydown", function (e) {
+            if (e.key === "Escape") setOpen(false);
+          });
+        });
+
+        /* ── syntax highlighting ──────────────────────────────────────── */
+        var KEYWORDS = new Set([
+          "const",
+          "let",
+          "var",
+          "function",
+          "return",
+          "import",
+          "export",
+          "from",
+          "type",
+          "interface",
+          "extends",
+          "implements",
+          "new",
+          "class",
+          "if",
+          "else",
+          "for",
+          "of",
+          "in",
+          "await",
+          "async",
+          "true",
+          "false",
+          "null",
+          "undefined",
+          "as",
+          "typeof",
+          "default",
+          "this",
+          "void",
+        ]);
+        var PATTERN =
+          /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`)|(\b\d+(?:\.\d+)?\b)|([A-Za-z_$][\w$]*)/g;
+
+        function esc(s) {
+          return s
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;");
+        }
+
+        function highlight(code, isJson) {
+          var out = "",
+            last = 0,
+            m;
+          PATTERN.lastIndex = 0;
+          while ((m = PATTERN.exec(code)) !== null) {
+            out += esc(code.slice(last, m.index));
+            if (m[1]) {
+              out += '<span class="tok-com">' + esc(m[1]) + "</span>";
+            } else if (m[2]) {
+              // In JSON, a string immediately followed by ':' is a key.
+              var after = code.slice(PATTERN.lastIndex);
+              var isKey = isJson && /^\s*:/.test(after);
+              out +=
+                '<span class="' +
+                (isKey ? "tok-key" : "tok-str") +
+                '">' +
+                esc(m[2]) +
+                "</span>";
+            } else if (m[3]) {
+              out += '<span class="tok-num">' + esc(m[3]) + "</span>";
+            } else if (m[4] && KEYWORDS.has(m[4])) {
+              out += '<span class="tok-kw">' + esc(m[4]) + "</span>";
+            } else {
+              out += esc(m[0]);
+            }
+            last = PATTERN.lastIndex;
+          }
+          return out + esc(code.slice(last));
+        }
+
+        attempt(function () {
+          Array.prototype.forEach.call(
+            document.querySelectorAll("code[data-lang]"),
+            function (block) {
+              var lang = block.getAttribute("data-lang");
+              if (lang === "sh") return;
+              block.innerHTML = highlight(block.textContent, lang === "json");
+            }
+          );
+        });
+
+        /* ── table-of-contents scroll spy ─────────────────────────────── */
+        attempt(function () {
+          if (!("IntersectionObserver" in window)) return;
+
+          var byId = {};
+          var targets = [];
+          Array.prototype.forEach.call(
+            document.querySelectorAll("nav.toc a"),
+            function (link) {
+              var id = link.getAttribute("href").slice(1);
+              var el = document.getElementById(id);
+              if (!el) return;
+              byId[id] = link;
+              targets.push(el);
+            }
+          );
+          if (!targets.length) return;
+
+          var active = null;
+          function setActive(id) {
+            if (id === active) return;
+            if (active && byId[active])
+              byId[active].classList.remove("is-active");
+            active = id;
+            if (byId[id]) byId[id].classList.add("is-active");
+          }
+
+          var visible = {};
+          var observer = new IntersectionObserver(
+            function (entries) {
+              entries.forEach(function (entry) {
+                visible[entry.target.id] = entry.isIntersecting;
+              });
+              // Highlight the first section, in document order, that is on screen.
+              for (var i = 0; i < targets.length; i++) {
+                if (visible[targets[i].id]) {
+                  setActive(targets[i].id);
+                  return;
+                }
+              }
+            },
+            { rootMargin: "0px 0px -70% 0px", threshold: 0 }
+          );
+          targets.forEach(function (el) {
+            observer.observe(el);
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>
